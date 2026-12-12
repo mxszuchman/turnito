@@ -1,0 +1,1 @@
+{"name":"turnito-ingest","private":true,"type":"module","dependencies":{"@supabase/supabase-js":"^2.45.4"}}
