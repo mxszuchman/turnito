@@ -1,0 +1,9 @@
+{
+  "name": "turnito",
+  "version": "1.0.0",
+  "description": "turnos según tu plan",
+  "private": true,
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}

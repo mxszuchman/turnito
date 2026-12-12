@@ -168,5 +168,6 @@ $("rp").onclick=async()=>{const {error}=await sb.from("reportes").insert({centro
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 boot().catch(e=>fail("Error inesperado: "+e.message));
 </script>
+<script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
 </body>
 </html>
