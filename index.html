@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Turnito: turnos según tu plan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a6f82">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap">
+<style>
+:root{--bg:#f2f6f7;--card:#fff;--ink:#12212b;--mute:#566772;--line:#d8e2e6;--acc:#0a6f82;--acc-ink:#fff;--ok:#1b7f4b;--okbg:#e2f4ea;--warn:#8a5300;--warnbg:#fff1d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d171c;--card:#152229;--ink:#e6eef1;--mute:#93a7b1;--line:#27383f;--acc:#4cc3d8;--acc-ink:#04222a;--ok:#5fd596;--okbg:#14301f;--warn:#f0b955;--warnbg:#33260c}}
+:root[data-theme="dark"]{--bg:#0d171c;--card:#152229;--ink:#e6eef1;--mute:#93a7b1;--line:#27383f;--acc:#4cc3d8;--acc-ink:#04222a;--ok:#5fd596;--okbg:#14301f;--warn:#f0b955;--warnbg:#33260c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em;color:var(--acc)}
+.demo{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:14px;margin:8px 0 20px}
+h1{font-size:30px;line-height:1.15;letter-spacing:-.025em;margin:8px 0 6px;font-weight:800}
+.sub{color:var(--mute);margin:0 0 20px}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+select,button,input{font:inherit;color:inherit}
+select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
+.btn.full{width:100%;margin-top:22px}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--line);padding:6px 12px;font-size:14px}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wallet{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:16px}
+.wallet b{flex:1}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.filters label{margin:0 0 4px}
+.count{color:var(--mute);font-size:14px;margin:14px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.card.first{border-color:var(--acc);border-width:2px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card h2{font-size:18px;margin:0;line-height:1.25}
+.zone{color:var(--mute);font-size:14px}
+.tag{background:var(--okbg);color:var(--ok);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.day{margin-top:12px}
+.day span{display:block;font-size:14px;font-weight:700;margin-bottom:6px;text-transform:capitalize}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--acc);color:var(--acc);background:transparent;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer;min-width:62px}
+.chip:hover{background:var(--acc);color:var(--acc-ink)}
+.more{color:var(--mute);font-size:14px;align-self:center}
+.empty{text-align:center;padding:32px 12px;color:var(--mute)}
+dialog{border:0;border-radius:16px;padding:20px;max-width:440px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h3{margin:0 0 4px;font-size:20px}
+dialog ul{padding-left:20px;margin:10px 0}
+.row{display:flex;gap:10px;margin-top:16px}
+.row .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;max-width:90%}
+footer{color:var(--mute);font-size:13px;margin-top:24px}
+[hidden]{display:none!important}
+</style>
+<style>.err{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:14px;margin:16px 0}.link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:8px 0;font-size:14px}</style>
+</head>
+<body>
+<main>
+<header><span class="logo">turnito</span></header>
+<div class="demo" id="demo" hidden>Versión de prueba: centros y horarios de ejemplo, no son reales.</div>
+<div class="err" id="err" role="alert" hidden></div>
+
+<section id="setup" hidden>
+<h1>¿Con qué cobertura te atendés?</h1>
+<p class="sub">Te mostramos solo los centros que atienden tu plan. Nunca te pedimos número de afiliado.</p>
+<label for="pp">Prepaga</label><select id="pp"></select>
+<label for="pl">Plan</label><select id="pl"></select>
+<button class="btn full" id="save">Ver turnos</button>
+</section>
+
+<section id="search" hidden>
+<div class="wallet"><b id="wl"></b><button class="btn ghost" id="chg">Cambiar</button></div>
+<h1>Buscá tu turno</h1>
+<div class="filters">
+<div style="grid-column:1/-1"><label for="st">Estudio</label><select id="st"></select></div>
+<div><label for="zn">Zona</label><select id="zn"></select></div>
+<div><label for="tb">Franja horaria</label><select id="tb"></select></div>
+<div style="grid-column:1/-1"><label for="rg">Buscar en</label><select id="rg"></select></div>
+</div>
+<p class="count" id="cnt" aria-live="polite"></p>
+<div id="res"></div>
+<footer>Cada estudio necesita orden médica y puede requerir autorización de tu prepaga. Consultá el coseguro con ella antes de ir.</footer>
+</section>
+</main>
+
+<dialog id="dlg">
+<h3 id="dt"></h3><div id="dd" class="zone"></div>
+<p style="margin:12px 0 0"><b>Antes de reservar, tené a mano:</b></p>
+<ul id="dl"></ul>
+<div class="row"><button class="btn ghost" id="dx">Volver</button><button class="btn" id="go">Continuar en el sitio del centro</button></div>
+<button class="link" id="rp">Reportar un problema con este horario</button>
+</dialog>
+<div class="toast" id="ts" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+const $=i=>document.getElementById(i),TZ="America/Argentina/Buenos_Aires";
+const TB=[["Cualquier horario","00:00","23:59"],["Mañana (8 a 12)","08:00","12:00"],["Tarde (12 a 17)","12:00","17:00"],["Final del día (17 a 20)","17:00","20:00"]];
+const RG=[["Hoy y mañana",2],["Próximos 7 días",7],["Próximos 14 días",14]];
+let sb,cat={},me=null,rows=[],pick=null,tok=0;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const opts=(el,a)=>{el.innerHTML=a.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join("")};
+const load=()=>{try{return JSON.parse(localStorage.getItem("turnito2"))}catch(e){return null}};
+const store=v=>{try{localStorage.setItem("turnito2",JSON.stringify(v))}catch(e){}};
+const fh=d=>d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:TZ});
+const fd=d=>d.toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"short",timeZone:TZ});
+const fk=d=>d.toLocaleDateString("en-CA",{timeZone:TZ});
+function toast(m){const e=$("ts");e.textContent=m;e.hidden=false;setTimeout(()=>{e.hidden=true},3200)}
+function fail(m){$("err").textContent=m;$("err").hidden=false;$("setup").hidden=true;$("search").hidden=true}
+function plans(){opts($("pl"),cat.pp[+$("pp").value].planes.map(x=>x.nombre))}
+function show(){$("setup").hidden=!!me;$("search").hidden=!me;if(me){$("wl").textContent=me.txt;render()}}
+async function boot(){
+ if(!window.CFG||CFG.url.includes("TU-PROYECTO"))return fail("Falta completar config.js con la URL y la anon key de tu proyecto de Supabase.");
+ if(typeof supabase==="undefined")return fail("No se pudo cargar la librería de Supabase. Revisá tu conexión.");
+ $("demo").hidden=!CFG.demo;
+ sb=supabase.createClient(CFG.url,CFG.key);
+ const [p,e,c]=await Promise.all([sb.from("prepagas").select("id,nombre,planes(id,nombre,nivel)").order("nombre"),sb.from("estudios").select("id,nombre,requiere_autorizacion").order("id"),sb.from("centros").select("zona")]);
+ const er=p.error||e.error||c.error;if(er)return fail("No pudimos leer la base de datos: "+er.message);
+ p.data.forEach(x=>x.planes.sort((a,b)=>a.nivel-b.nivel));
+ cat={pp:p.data,st:e.data,zn:[...new Set(c.data.map(x=>x.zona))].sort()};
+ if(!cat.pp.length||!cat.st.length)return fail("La base está vacía. Ejecutá schema.sql y seed_demo.sql en Supabase.");
+ opts($("pp"),cat.pp.map(x=>x.nombre));plans();opts($("st"),cat.st.map(x=>x.nombre));opts($("zn"),["Todas las zonas",...cat.zn]);
+ opts($("tb"),TB.map(x=>x[0]));opts($("rg"),RG.map(x=>x[0]));$("rg").value=1;
+ const m=load();me=m&&cat.pp.some(x=>x.planes.some(y=>y.id===m.plan_id))?m:null;show();
+}
+async function render(){
+ const my=++tok,tb=TB[+$("tb").value],st=cat.st[+$("st").value],zi=+$("zn").value;
+ $("res").innerHTML='<p class="empty">Buscando turnos…</p>';$("cnt").textContent="";
+ const {data,error}=await sb.rpc("buscar_turnos",{p_plan_id:me.plan_id,p_estudio_id:st.id,p_zona:zi?cat.zn[zi-1]:null,p_dias:RG[+$("rg").value][1],p_hora_desde:tb[1],p_hora_hasta:tb[2]});
+ if(my!==tok)return;
+ if(error){$("res").innerHTML='<div class="empty"><b>No pudimos buscar turnos.</b><br>'+esc(error.message)+'</div>';return}
+ const by=new Map();
+ data.forEach(r=>{if(!by.has(r.centro_id))by.set(r.centro_id,{c:r,g:new Map()});const d=new Date(r.inicio),k=fk(d),o=by.get(r.centro_id).g;if(!o.has(k))o.set(k,[]);o.get(k).push(d)});
+ rows=[...by.values()].map(x=>({c:x.c,g:[...x.g.values()]}));
+ if(!rows.length){$("res").innerHTML='<div class="empty"><b>No hay turnos con estos filtros.</b><br>Probá ampliar el rango de fechas o elegir otra franja horaria.</div>';return}
+ $("cnt").textContent=rows.length+(rows.length===1?" centro con turnos":" centros con turnos")+" para "+st.nombre.toLowerCase()+" en tu plan";
+ $("res").innerHTML=rows.map((r,i)=>{let h=`<div class="card${i===0?" first":""}"><div class="top"><div><h2>${esc(r.c.centro)}</h2><div class="zone">${esc(r.c.zona)}</div></div><span class="tag">Cubre tu plan</span></div>`;
+  r.g.slice(0,3).forEach((l,k)=>{h+=`<div class="day"><span>${fd(l[0])}</span><div class="chips">`;
+   l.slice(0,5).forEach((t,j)=>{h+=`<button class="chip" data-r="${i}" data-g="${k}" data-t="${j}">${fh(t)}</button>`});
+   if(l.length>5)h+=`<span class="more">+${l.length-5} más</span>`;h+="</div></div>"});
+  if(r.g.length>3)h+=`<p class="zone" style="margin:12px 0 0">Hay turnos en ${r.g.length-3} días más.</p>`;
+  return h+"</div>"}).join("");
+}
+function openSlot(r,g,t){const row=rows[r],tm=row.g[g][t],st=cat.st[+$("st").value];pick={c:row.c};
+ $("dt").textContent=row.c.centro;$("dd").textContent=st.nombre+" · "+fd(tm)+", "+fh(tm)+" · "+me.txt;
+ const it=["Orden médica del estudio","DNI y credencial de tu prepaga"];if(st.requiere_autorizacion)it.splice(1,0,"Autorización previa de tu prepaga");
+ $("dl").innerHTML=it.map(x=>"<li>"+x+"</li>").join("");$("dlg").showModal()}
+$("pp").onchange=plans;
+$("save").onclick=()=>{const pp=cat.pp[+$("pp").value],pl=pp.planes[+$("pl").value];me={plan_id:pl.id,txt:pp.nombre+" "+pl.nombre};store(me);show()};
+$("chg").onclick=()=>{me=null;show()};
+["st","zn","tb","rg"].forEach(i=>{$(i).onchange=render});
+$("res").onclick=e=>{const b=e.target.closest(".chip");if(b)openSlot(+b.dataset.r,+b.dataset.g,+b.dataset.t)};
+$("dx").onclick=()=>$("dlg").close();
+$("go").onclick=()=>{$("dlg").close();const c=pick.c;
+ if(c.url_turnos)window.open(c.url_turnos,"_blank","noopener");
+ else if(c.telefono)location.href="tel:"+c.telefono.replace(/[^+\d]/g,"");
+ else toast("Este centro no publica un enlace. Contactalo directamente.")};
+$("rp").onclick=async()=>{const {error}=await sb.from("reportes").insert({centro_id:pick.c.centro_id,motivo:"horario_incorrecto"});
+ $("dlg").close();toast(error?"No pudimos enviar el reporte.":"Gracias, lo vamos a revisar.")};
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+boot().catch(e=>fail("Error inesperado: "+e.message));
+</script>
+</body>
+</html>
